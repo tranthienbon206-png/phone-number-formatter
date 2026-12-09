@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ chuẩn hóa số điện thoại</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+        }
+
+        .accent {
+            background: #fdca1e;
+        }
+
+        .accent:hover {
+            background: #f4bb00;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800">
+
+    <main class="max-w-5xl mx-auto px-4 py-8 md:py-12">
+
+        <div class="mb-7">
+            <div
+                class="inline-flex items-center gap-2 bg-yellow-100 text-yellow-800 px-3 py-1.5 rounded-full text-sm font-semibold mb-4">
+                <span>☎</span> Công cụ miễn phí
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold mb-3">
+                Chuẩn hóa số điện thoại
+            </h1>
+            <p class="text-slate-500 text-sm md:text-base">
+                Làm sạch, chuẩn hóa và kiểm tra danh sách số điện thoại Việt Nam nhanh chóng.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- INPUT -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h2 class="font-bold text-lg">Danh sách đầu vào</h2>
+                    <button id="sampleBtn" class="text-sm font-semibold text-blue-600 hover:underline">
+                        Dùng dữ liệu mẫu
+                    </button>
+                </div>
+
+                <label class="block text-sm font-semibold mb-2">
+                    Nhập số điện thoại
+                </label>
+                <textarea id="phoneInput" rows="10"
+                    placeholder="Nhập mỗi số điện thoại trên một dòng...&#10;0912 345 678&#10;+84 987 654 321&#10;034-123-4567"
+                    class="w-full border border-slate-300 rounded-xl p-4 text-sm outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-100"></textarea>
+
+                <div class="flex justify-between items-center mt-2 text-xs text-slate-400">
+                    <span>Hỗ trợ số có dấu cách, dấu chấm, dấu gạch ngang.</span>
+                    <span id="inputCount">0 dòng</span>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input id="removeDuplicate" type="checkbox" checked class="w-4 h-4 accent-yellow-400">
+                        <span class="text-sm">Tự động loại bỏ số điện thoại trùng</span>
+                    </label>
+
+                    <button id="processBtn"
+                        class="accent w-full py-3 rounded-xl font-bold text-slate-900 transition hover:shadow-md">
+                        Chuẩn hóa số điện thoại
+                    </button>
+
+                    <button id="clearBtn"
+                        class="w-full py-2.5 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50">
+                        Xóa tất cả
+                    </button>
+                </div>
+            </section>
+
+            <!-- OUTPUT -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="font-bold text-lg">Kết quả xử lý</h2>
+                    <span id="status" class="text-xs bg-slate-100 text-slate-500 px-3 py-1 rounded-full">
+                        Chưa xử lý
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-5">
+                    <div class="bg-blue-50 rounded-xl p-3 text-center">
+                        <div id="validCount" class="text-2xl font-extrabold text-blue-600">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Hợp lệ</div>
+                    </div>
+                    <div class="bg-red-50 rounded-xl p-3 text-center">
+                        <div id="invalidCount" class="text-2xl font-extrabold text-red-500">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Không hợp lệ</div>
+                    </div>
+                    <div class="bg-yellow-50 rounded-xl p-3 text-center">
+                        <div id="duplicateCount" class="text-2xl font-extrabold text-yellow-700">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Trùng lặp</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-sm font-semibold">Danh sách đã chuẩn hóa</label>
+                    <span id="outputCount" class="text-xs text-slate-400">0 số</span>
+                </div>
+
+                <textarea id="phoneOutput" rows="10" readonly placeholder="Kết quả sẽ hiển thị tại đây..."
+                    class="w-full border border-slate-200 bg-slate-50 rounded-xl p-4 text-sm outline-none"></textarea>
+
+                <button id="copyBtn"
+                    class="accent w-full py-3 rounded-xl font-bold text-slate-900 mt-4 hover:shadow-md transition">
+                    Sao chép kết quả
+                </button>
+                <button id="downloadBtn"
+                    class="w-full py-2.5 rounded-xl border border-slate-200 text-sm font-semibold mt-2 hover:bg-slate-50">
+                    Tải xuống file TXT
+                </button>
+            </section>
+        </div>
+
+        <!-- DETAIL -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 mt-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-lg">Chi tiết kiểm tra</h2>
+                <span class="text-xs text-slate-400">Kết quả từng số</span>
+            </div>
+
+            <div id="detailList" class="text-sm text-slate-500 text-center py-8">
+                Nhập danh sách và nhấn "Chuẩn hóa số điện thoại" để xem kết quả.
+            </div>
+        </section>
+
+        <!-- GUIDE -->
+        <section class="bg-yellow-50 border border-yellow-200 rounded-2xl p-5 mt-5">
+            <h2 class="font-bold mb-3">Quy tắc chuẩn hóa</h2>
+            <ul class="space-y-2 text-sm text-slate-700">
+                <li>• Chấp nhận số điện thoại di động Việt Nam có 10 chữ số.</li>
+                <li>• Chấp nhận đầu số trong các nhóm 03, 05, 07, 08 và 09.</li>
+                <li>• Chuyển đầu số quốc tế +84 hoặc 84 về đầu số 0.</li>
+                <li>• Loại bỏ dấu cách, dấu chấm và dấu gạch ngang.</li>
+                <li>• Phát hiện số điện thoại trùng lặp trong danh sách.</li>
+            </ul>
+            <p class="text-xs text-slate-500 mt-3">
+                Lưu ý: Công cụ kiểm tra định dạng và đầu số phổ biến, không xác minh số đang hoạt động hoặc chủ sở hữu.
+            </p>
+        </section>
+
+        <div id="toast"
+            class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity">
+            Đã sao chép!
+        </div>
+
+    </main>
+
+    <script>
+        const phoneInput = document.getElementById('phoneInput');
+        const phoneOutput = document.getElementById('phoneOutput');
+        const removeDuplicate = document.getElementById('removeDuplicate');
+
+        let processedNumbers = [];
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function normalizePhone(value) {
+            let digits = value.replace(/\D/g, '');
+
+            if (digits.startsWith('0084')) {
+                digits = '0' + digits.slice(4);
+            } else if (digits.startsWith('84') && digits.length === 11) {
+                digits = '0' + digits.slice(2);
+            }
+
+            return digits;
+        }
+
+        function isValidPhone(phone) {
+            return /^0(3|5|7|8|9)\d{8}$/.test(phone);
+        }
+
+        function formatPhone(phone) {
+            return phone.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+        }
+
+        function updateInputCount() {
+            const lines = phoneInput.value.split('\n').filter(line => line.trim());
+            document.getElementById('inputCount').textContent = lines.length + ' dòng';
+        }
+
+        phoneInput.addEventListener('input', updateInputCount);
+
+        document.getElementById('sampleBtn').addEventListener('click', () => {
+            phoneInput.value = [
+                '0912 345 678',
+                '+84 987 654 321',
+                '034-123-4567',
+                '0912345678',
+                '078.555.1234',
+                '0123456789',
+                'abc123',
+                '0888 999 000'
+            ].join('\n');
+
+            updateInputCount();
+            showToast('Đã thêm dữ liệu mẫu');
+        });
+
+        document.getElementById('processBtn').addEventListener('click', () => {
+            const lines = phoneInput.value.split('\n').filter(line => line.trim());
+
+            if (lines.length === 0) {
+                showToast('Vui lòng nhập số điện thoại!');
+                phoneInput.focus();
+                return;
+            }
+
+            const seen = new Set();
+            const details = [];
+            const validNumbers = [];
+            let invalid = 0;
+            let duplicate = 0;
+
+            lines.forEach(original => {
+                const normalized = normalizePhone(original);
+                const valid = isValidPhone(normalized);
+                let isDuplicate = false;
+
+                if (valid) {
+                    if (seen.has(normalized)) {
+                        isDuplicate = true;
+                        duplicate++;
+                    } else {
+                        seen.add(normalized);
+                        validNumbers.push(normalized);
+                    }
+                } else {
+                    invalid++;
+                }
+
+                details.push({
+                    original,
+                    normalized: valid ? formatPhone(normalized) : normalized,
+                    valid,
+                    duplicate: isDuplicate
+                });
+            });
+
+            const outputNumbers = removeDuplicate.checked
+                ? validNumbers
+                : details.filter(item => item.valid).map(item => item.normalized.replace(/\s/g, ''));
+
+            processedNumbers = outputNumbers.map(formatPhone);
+
+            phoneOutput.value = processedNumbers.join('\n');
+
+            document.getElementById('validCount').textContent =
+                details.filter(item => item.valid).length;
+
+            document.getElementById('invalidCount').textContent = invalid;
+            document.getElementById('duplicateCount').textContent = duplicate;
+            document.getElementById('outputCount').textContent =
+                processedNumbers.length + ' số';
+
+            document.getElementById('status').textContent = 'Đã xử lý';
+            document.getElementById('status').className =
+                'text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full';
+
+            renderDetails(details);
+            showToast('Đã chuẩn hóa danh sách!');
+        });
+
+        function renderDetails(details) {
+            const container = document.getElementById('detailList');
+
+            container.innerHTML = details.map(item => {
+                let statusText = 'Hợp lệ';
+                let statusClass = 'bg-green-100 text-green-700';
+
+                if (!item.valid) {
+                    statusText = 'Không hợp lệ';
+                    statusClass = 'bg-red-100 text-red-600';
+                } else if (item.duplicate) {
+                    statusText = 'Trùng lặp';
+                    statusClass = 'bg-yellow-100 text-yellow-700';
+                }
+
+                return `
+        <div class="result-row flex flex-wrap items-center justify-between gap-2 py-3 border-b border-slate-100">
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 break-all">${escapeHTML(item.original)}</div>
+            <div class="text-xs text-slate-400 mt-1">
+              ${item.valid ? '→ ' + item.normalized : 'Không thể chuẩn hóa'}
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 rounded-full ${statusClass}">
+            ${statusText}
+          </span>
+        </div>
+      `;
+            }).join('');
+        }
+
+        function escapeHTML(value) {
+            return value.replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[char]);
+        }
+
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            if (!phoneOutput.value) {
+                showToast('Chưa có kết quả để sao chép!');
+                return;
+            }
+
+            try {
+                if (typeof gbCopy === 'function') {
+                    await gbCopy(phoneOutput.value);
+                } else {
+                    await navigator.clipboard.writeText(phoneOutput.value);
+                }
+                showToast('Đã sao chép kết quả!');
+            } catch {
+                phoneOutput.select();
+                document.execCommand('copy');
+                showToast('Đã sao chép kết quả!');
+            }
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (!phoneOutput.value) {
+                showToast('Chưa có kết quả để tải!');
+                return;
+            }
+
+            const content = '\uFEFF' + phoneOutput.value;
+            const blob = new Blob([content], {type: 'text/plain;charset=utf-8'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = 'danh-sach-so-dien-thoai.txt';
+            link.click();
+
+            URL.revokeObjectURL(url);
+            showToast('Đã tải file TXT!');
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            phoneInput.value = '';
+            phoneOutput.value = '';
+            processedNumbers = [];
+
+            document.getElementById('validCount').textContent = '0';
+            document.getElementById('invalidCount').textContent = '0';
+            document.getElementById('duplicateCount').textContent = '0';
+            document.getElementById('outputCount').textContent = '0 số';
+            document.getElementById('status').textContent = 'Chưa xử lý';
+            document.getElementById('status').className =
+                'text-xs bg-slate-100 text-slate-500 px-3 py-1 rounded-full';
+
+            document.getElementById('detailList').innerHTML =
+                'Nhập danh sách và nhấn "Chuẩn hóa số điện thoại" để xem kết quả.';
+
+            updateInputCount();
+            showToast('Đã xóa dữ liệu!');
+        });
+    </script>
+
+</body>
+
+</html>
